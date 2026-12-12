@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旭聯合作顧問有限公司 - 勞資會議勞方代表選舉與開票簽署系統</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f3f6f4;
+            color: #1e293b;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .signature-pad {
+            touch-action: none;
+            cursor: crosshair;
+        }
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-size: 11.5pt;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-container {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            table {
+                border-collapse: collapse !important;
+                width: 100% !important;
+            }
+            th, td {
+                border: 1px solid #333333 !important;
+                padding: 6px 8px !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-slate-900 text-white shadow-md no-print">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-600 p-2 rounded-xl shadow-inner">
+                    <i data-lucide="vote" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-wide">旭聯合作顧問有限公司</h1>
+                    <p class="text-xs text-emerald-300 font-medium">勞資會議「勞方代表」無差別自由互選與勞檢備查系統</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 self-start sm:self-auto">
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+                <span>報備機關：彰化縣政府勞工處</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 步驟導引條 (Stepper) -->
+    <div class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
+        <div class="max-w-6xl mx-auto px-4 py-3">
+            <div class="grid grid-cols-4 gap-2 sm:gap-4" id="stepper-container">
+                <!-- 動態產生步驟按鈕 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 全域提示訊息區 -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm no-print"></div>
+
+    <!-- 主要內容區 -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+        
+        <!-- 步驟 1：選舉設定與名冊管理 -->
+        <section id="step-1" class="step-section space-y-6">
+            <!-- 法規合規檢核提示卡片 -->
+            <div class="bg-emerald-50 border-l-4 border-emerald-600 rounded-r-xl p-4 shadow-sm">
+                <div class="flex items-start gap-3">
+                    <i data-lucide="scale" class="w-6 h-6 text-emerald-700 shrink-0 mt-0.5"></i>
+                    <div class="space-y-1.5 text-sm text-emerald-950">
+                        <h3 class="font-bold text-base text-emerald-900">勞檢合規重點檢核（全體勞工無差別自由互選）</h3>
+                        <ul class="list-disc list-inside space-y-1 text-emerald-800">
+                            <li><strong>資格隔離原則：</strong>代表雇主行使管理權之一級業務行政主管（<strong>游國政、王玲芳、林子軒、陳宥福</strong>）依法<span class="underline font-semibold">不得參選亦無投票權</span>，本名冊僅納入其餘 12 位具備勞方資格同仁。</li>
+                            <li><strong>無職務預設原則：</strong>全體勞方同仁採「不分組、無職稱標籤」平等自由互選，避免勞檢認定有分組配票或限制候選資格之疑慮。</li>
+                            <li id="gender-rule-notice"><strong>性別保障比例：</strong>載入中...</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 基本選舉參數設定 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                    <i data-lucide="settings" class="w-5 h-5 text-emerald-600"></i>
+                    一、基本選舉參數設定
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">事業單位全名</label>
+                        <input type="text" id="cfg-company" value="旭聯合作顧問有限公司" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">主管備查機關</label>
+                        <input type="text" id="cfg-authority" value="彰化縣政府勞工處" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">選舉日期</label>
+                        <input type="date" id="cfg-date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">選舉地點</label>
+                        <input type="text" id="cfg-location" value="公司會議室／現場指定投票處" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">應選出正式勞方代表（名）</label>
+                        <input type="number" id="cfg-seats" min="2" max="5" value="3" onchange="updateGenderRuleNotice()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">候補代表名額（名）</label>
+                        <input type="number" id="cfg-alternates" min="0" max="5" value="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">代表任期（年，法定為4年）</label>
+                        <input type="number" id="cfg-term-years" min="1" max="4" value="4" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">選務監票人</label>
+                            <input type="text" id="cfg-supervisor" value="蕭芷羚" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">計票紀錄人</label>
+                            <input type="text" id="cfg-recorder" value="張雲菁" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 勞方選舉人與候選人名冊（僅含姓名與性別） -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="users" class="w-5 h-5 text-emerald-600"></i>
+                            二、勞方選舉人與候選人名冊（共 <span id="total-voters-badge" class="text-emerald-600">12</span> 人）
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">全體非主管職勞工均具投票權與被選舉權（不設職務與組別標籤，僅列姓名與法定性別統計）。</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="toggleAllCandidates(true)" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition">全體列為候選人</button>
+                        <button type="button" onclick="openAddMemberModal()" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium flex items-center gap-1 shadow-sm transition">
+                            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> 新增同仁
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-y border-slate-200 text-xs font-semibold text-slate-600">
+                                <th class="py-3 px-4 text-center w-16">號次</th>
+                                <th class="py-3 px-4">同仁姓名（可直接修改）</th>
+                                <th class="py-3 px-4 w-36">性別（法規檢核）</th>
+                                <th class="py-3 px-4 text-center w-32">列為候選人</th>
+                                <th class="py-3 px-4 text-center w-24">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="member-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- 動態渲染 -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <button type="button" onclick="goToStep(2)" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md flex items-center gap-2 transition">
+                        <span>確認名冊並進入投票站</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 步驟 2：秘密無記名現場投票站 -->
+        <section id="step-2" class="step-section hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-800">無記名秘密投票</span>
+                            <h2 class="text-lg font-bold text-slate-800">現場輪流簽到與秘密投票站</h2>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">
+                            依《勞資會議實施辦法》第 5 條採無記名投票。系統僅記錄「誰已領票簽到」，<strong>絕不記錄個人投票內容</strong>以保障秘密投票權。
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="bg-slate-100 px-4 py-2 rounded-xl text-center">
+                            <div class="text-xs text-slate-500">已領票／應投票人數</div>
+                            <div class="text-lg font-bold text-slate-800"><span id="voted-count-display" class="text-emerald-600">0</span> / <span id="eligible-count-display">12</span> 人</div>
+                        </div>
+                        <button type="button" onclick="toggleManualEntryMode()" id="btn-manual-mode" class="px-3.5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition">
+                            <i data-lucide="edit-3" class="w-4 h-4 text-amber-600"></i>
+                            <span>切換：批次回填紙本/LINE票數</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 模式 A：現場輪流簽到投票介面 -->
+            <div id="live-voting-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 左側：選舉人簽到領票區 -->
+                <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                    <h3 class="font-bold text-slate-800 flex items-center gap-2 mb-3 pb-2 border-b border-slate-100">
+                        <i data-lucide="user-check" class="w-5 h-5 text-emerald-600"></i>
+                        1. 點選姓名領票（每人限投一次）
+                    </h3>
+                    <div id="voter-checkin-list" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2.5">
+                        <!-- 動態渲染選舉人卡片 -->
+                    </div>
+                </div>
+
+                <!-- 右側：電子秘密選票區 -->
+                <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between min-h-[400px]">
+                    <!-- 未領票待機畫面 -->
+                    <div id="ballot-idle-state" class="flex-1 flex flex-col items-center justify-center text-center p-6 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+                        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-3">
+                            <i data-lucide="lock" class="w-8 h-8"></i>
+                        </div>
+                        <h4 class="text-base font-bold text-slate-700">選票鎖定中（秘密投票保護）</h4>
+                        <p class="text-sm text-slate-500 max-w-sm mt-1">請投票同仁於左側點選自己的姓名進行「領票簽到」，系統將開啟一張專屬空白電子選票。</p>
+                    </div>
+
+                    <!-- 領票後開放圈選畫面 -->
+                    <div id="ballot-active-state" class="hidden flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 mb-4">
+                                <div class="flex items-center gap-2 text-sm text-amber-900">
+                                    <i data-lucide="user" class="w-4 h-4 text-amber-600"></i>
+                                    <span>目前領票人：<strong id="current-voter-name" class="text-base">---</strong></span>
+                                </div>
+                                <span class="text-xs font-bold bg-amber-200 text-amber-900 px-2.5 py-1 rounded-lg">
+                                    最多可圈選 <span id="max-select-badge">3</span> 人
+                                </span>
+                            </div>
+
+                            <p class="text-xs text-slate-500 mb-3">請點選您支持的勞方代表候選人（無記名圈選，送出後即加密計入總票數）：</p>
+
+                            <div id="ballot-candidates-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-4">
+                                <!-- 動態渲染候選人選票框（僅顯示號次與姓名） -->
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 w-full sm:w-auto">
+                                <button type="button" onclick="cancelCurrentBallot()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-semibold">取消領票</button>
+                                <button type="button" onclick="submitInvalidBallot()" class="px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold">投廢票 / 棄權</button>
+                            </div>
+                            <button type="button" onclick="submitBallot()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                <span>確認圈選並投入票匭 (<span id="selected-ballot-count">0</span>/<span id="max-select-btn">3</span>)</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 模式 B：批次回填票數介面 -->
+            <div id="manual-tally-panel" class="hidden bg-white rounded-2xl shadow-sm border border-amber-300 p-5 sm:p-6 space-y-4">
+                <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="clipboard-list" class="w-5 h-5 text-amber-600"></i>
+                            批次回填紙本或 LINE 投票結果
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">若現場已先透過紙本選票或 LINE 群組完成投票，可直接在此輸入實際領票人數與各候選人得票數以自動產生正式紀錄。</p>
+                    </div>
+                    <button type="button" onclick="toggleManualEntryMode()" class="text-xs text-emerald-700 font-semibold underline">返回現場輪流投票模式</button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">實際出席投票人數（領票數）</label>
+                        <input type="number" id="manual-total-voters" min="1" max="50" value="12" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">無效票／廢票張數</label>
+                        <input type="number" id="manual-invalid-ballots" min="0" max="50" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                    </div>
+                </div>
+
+                <div id="manual-candidate-inputs" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                    <!-- 動態生成各候選人得票輸入框 -->
+                </div>
+
+                <div class="flex justify-end pt-2">
+                    <button type="button" onclick="applyManualTally()" class="px-6 py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl shadow-md flex items-center gap-2">
+                        <i data-lucide="calculator" class="w-4 h-4"></i>
+                        <span>套用回填票數並進行開票計算</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 底部導航按鈕 -->
+            <div class="flex items-center justify-between pt-2">
+                <button type="button" onclick="goToStep(1)" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold flex items-center gap-1.5">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> 返回名冊設定
+                </button>
+                <button type="button" onclick="finishVotingAndTally()" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-md flex items-center gap-2">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-400"></i>
+                    <span>結束投票並正式開票計票</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 步驟 3：開票結果與性別保障自動判定 -->
+        <section id="step-3" class="step-section hidden space-y-6">
+            <!-- 開票摘要數據卡 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                    <div class="text-xs text-slate-500 font-medium">應出席投票人數</div>
+                    <div class="text-2xl font-bold text-slate-800 mt-1"><span id="res-eligible">12</span> <span class="text-xs font-normal text-slate-500">人</span></div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                    <div class="text-xs text-slate-500 font-medium">實際領票投票數</div>
+                    <div class="text-2xl font-bold text-emerald-600 mt-1"><span id="res-cast">0</span> <span class="text-xs font-normal text-slate-500">張</span></div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                    <div class="text-xs text-slate-500 font-medium">有效票 / 無效票</div>
+                    <div class="text-2xl font-bold text-slate-800 mt-1"><span id="res-valid" class="text-emerald-600">0</span> / <span id="res-invalid" class="text-rose-500">0</span></div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                    <div class="text-xs text-slate-500 font-medium">投票率</div>
+                    <div class="text-2xl font-bold text-slate-800 mt-1"><span id="res-turnout">0</span>%</div>
+                </div>
+            </div>
+
+            <!-- 性別保障合規判定結果橫幅 -->
+            <div id="compliance-result-banner" class="rounded-2xl p-4 border shadow-sm">
+                <!-- 動態渲染合規判定狀態 -->
+            </div>
+
+            <!-- 同票抽籤提示與操作區（若臨界名額發生同票時顯示） -->
+            <div id="tie-breaker-panel" class="hidden rounded-2xl p-4 border border-indigo-300 bg-indigo-50 text-indigo-950 space-y-3">
+                <div class="flex items-start gap-3">
+                    <i data-lucide="shuffle" class="w-6 h-6 text-indigo-600 shrink-0 mt-0.5"></i>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-sm text-indigo-900">偵測到同票情形（依《勞資會議實施辦法》採抽籤決定名次）</h4>
+                        <p class="text-xs text-indigo-800 mt-0.5" id="tie-breaker-desc">以下候選人得票數相同，請點選「公開隨機抽籤決定名次」以確定正取與候補順序。</p>
+                    </div>
+                    <button type="button" onclick="runTieBreakerDraw()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow shrink-0 flex items-center gap-1.5">
+                        <i data-lucide="dices" class="w-4 h-4"></i>
+                        <span>公開抽籤決定名次</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 正式當選與候補名單卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 正式當選名單 -->
+                <div class="bg-white rounded-2xl shadow-sm border-2 border-emerald-500 p-5">
+                    <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                        <h3 class="font-bold text-emerald-900 flex items-center gap-2">
+                            <i data-lucide="award" class="w-5 h-5 text-emerald-600"></i>
+                            正式當選勞方代表名單
+                        </h3>
+                        <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">具勞資會議表決權</span>
+                    </div>
+                    <div id="elected-winners-list" class="space-y-2.5">
+                        <!-- 動態渲染當選人 -->
+                    </div>
+                </div>
+
+                <!-- 候補名單 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                    <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="user-plus" class="w-5 h-5 text-slate-500"></i>
+                            候補勞方代表名單
+                        </h3>
+                        <span class="text-xs font-medium bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">出缺時依序遞補</span>
+                    </div>
+                    <div id="elected-alternates-list" class="space-y-2.5">
+                        <!-- 動態渲染候補人 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 全體候選人得票明細長條圖 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <h3 class="font-bold text-slate-800 flex items-center gap-2 mb-4">
+                    <i data-lucide="bar-chart-2" class="w-5 h-5 text-emerald-600"></i>
+                    全體候選人得票明細統計
+                </h3>
+                <div id="tally-bars-container" class="space-y-3">
+                    <!-- 動態渲染得票長條 -->
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2">
+                <button type="button" onclick="goToStep(2)" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold flex items-center gap-1.5">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> 返回投票站調整
+                </button>
+                <button type="button" onclick="goToStep(4)" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md flex items-center gap-2">
+                    <span>產生勞檢備查紀錄表與簽名</span>
+                    <i data-lucide="file-signature" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- 步驟 4：正式選舉紀錄表與雙軌簽名區（勞檢備查專用） -->
+        <section id="step-4" class="step-section hidden space-y-6">
+            <!-- 操作工具列 (不列印) -->
+            <div class="bg-slate-900 text-white rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 no-print shadow-md">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="file-check-2" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+                    <div class="text-sm">
+                        <span class="font-bold">勞檢備查正式紀錄表已生成</span>
+                        <span class="text-slate-300 text-xs block sm:inline sm:ml-2">支援下方電子手寫簽名，或直接點擊列印存為 PDF 供親筆簽章與線上備查上傳。</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="goToStep(3)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-slate-700">返回開票結果</button>
+                    <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>列印 / 另存為 PDF</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 正式勞檢備查文件主體 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-300 p-6 sm:p-10 print-container space-y-6" id="official-record-document">
+                
+                <!-- 文件標題 -->
+                <div class="text-center border-b-2 border-slate-800 pb-4">
+                    <h2 class="text-xl sm:text-2xl font-bold tracking-wider text-slate-900" id="doc-company-title">旭聯合作顧問有限公司</h2>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-800 mt-1">勞資會議「勞方代表」選舉結果暨開票紀錄表</h3>
+                    <p class="text-xs text-slate-500 mt-1">（本表依《勞資會議實施辦法》規定製作，供事業單位留存及向<span id="doc-authority-subtitle">彰化縣政府勞工處</span>報備備查使用）</p>
+                </div>
+
+                <!-- 一、選舉基本概況表 -->
+                <div>
+                    <h4 class="font-bold text-sm text-slate-900 mb-2">一、選舉基本概況</h4>
+                    <table class="w-full text-sm border border-slate-400">
+                        <tbody>
+                            <tr>
+                                <th class="bg-slate-100 text-left px-3 py-2 border border-slate-400 w-1/4 font-semibold">事業單位名稱</th>
+                                <td class="px-3 py-2 border border-slate-400 w-1/4" id="doc-company">旭聯合作顧問有限公司</td>
+                                <th class="bg-slate-100 text-left px-3 py-2 border border-slate-400 w-1/4 font-semibold">選舉日期</th>
+                                <td class="px-3 py-2 border border-slate-400 w-1/4" id="doc-date">---</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-slate-100 text-left px-3 py-2 border border-slate-400 font-semibold">選舉方式</th>
+                                <td class="px-3 py-2 border border-slate-400">全體非主管職勞工直接無記名自由互選</td>
+                                <th class="bg-slate-100 text-left px-3 py-2 border border-slate-400 font-semibold">選舉地點</th>
+                                <td class="px-3 py-2 border border-slate-400" id="doc-location">---</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-slate-100 text-left px-3 py-2 border border-slate-400 font-semibold">應投票勞工總數</th>
+                                <td class="px-3 py-2 border border-slate-400"><span id="doc-eligible">12</span> 人（已排除一級主管 4 人）</td>
+                                <th class="bg-slate-100 text-left px-3 py-2 border border-slate-400 font-semibold">實際領票人數</th>
+                                <td class="px-3 py-2 border border-slate-400"><span id="doc-cast">0</span> 人（有效票 <span id="doc-valid">0</span> 張、無效票 <span id="doc-invalid">0</span> 張）</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-slate-100 text-left px-3 py-2 border border-slate-400 font-semibold">代表任期起訖</th>
+                                <td class="px-3 py-2 border border-slate-400" colspan="3" id="doc-term-period">自當選日起算 4 年</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 二、正式當選及候補代表名冊（純淨版：無職務／組別欄位） -->
+                <div>
+                    <h4 class="font-bold text-sm text-slate-900 mb-2">二、勞方代表當選及候補名冊（依得票數及《勞資會議實施辦法》性別保障規定判定）</h4>
+                    <table class="w-full text-sm border border-slate-400 text-center">
+                        <thead>
+                            <tr class="bg-slate-100 font-semibold">
+                                <th class="px-3 py-2 border border-slate-400 w-32">身分別</th>
+                                <th class="px-3 py-2 border border-slate-400 w-36">姓名</th>
+                                <th class="px-3 py-2 border border-slate-400 w-24">性別</th>
+                                <th class="px-3 py-2 border border-slate-400 w-28">得票數</th>
+                                <th class="px-3 py-2 border border-slate-400">當選判定依據與備註</th>
+                            </tr>
+                        </thead>
+                        <tbody id="doc-winners-tbody">
+                            <!-- 動態填入當選人與候補人 -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 三、全體候選人得票統計明細 -->
+                <div>
+                    <h4 class="font-bold text-sm text-slate-900 mb-2">三、全體候選人開票得票明細</h4>
+                    <div id="doc-all-candidates-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                        <!-- 動態填入全部候選人票數 -->
+                    </div>
+                </div>
+
+                <!-- 四、法定合規自我檢核聲明 -->
+                <div class="bg-slate-50 border border-slate-400 p-3.5 rounded-lg text-xs space-y-1.5">
+                    <div class="font-bold text-slate-900">四、選務合規檢核確認事項：</div>
+                    <div class="flex items-start gap-2">
+                        <span>☑</span>
+                        <span><strong>資格與平等互選合規：</strong>代表雇主行使管理權之一級業務行政主管（游國政、王玲芳、林子軒、陳宥福）均未參與選舉投票，亦未擔任勞方代表；其餘全體勞方同仁採無職務區分之平等自由互選。</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span>☑</span>
+                        <span id="doc-gender-compliance-text"><strong>性別比例合規：</strong>符合單一性別勞工人數逾二分之一者，當選勞方代表名額不得少於三分之一之規定。</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span>☑</span>
+                        <span><strong>程序合規：</strong>本次選舉採直接無記名秘密投票，當選名單將併同資方指派代表名冊報請<strong id="doc-authority-inline">彰化縣政府勞工處</strong>備查，並公告全體員工知悉。</span>
+                    </div>
+                </div>
+
+                <!-- 五、選務人員與當選代表簽章欄 -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-bold text-sm text-slate-900">五、選務監票、計票及代表簽章確認</h4>
+                        <span class="text-xs text-emerald-700 font-medium no-print">※ 可直接點擊下方簽名框進行螢幕手寫簽名，或列印後親筆簽名</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="border border-slate-400 rounded-lg p-2.5 flex flex-col justify-between">
+                            <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1">
+                                <span>選務監票人：<span id="sig-label-supervisor">蕭芷羚</span></span>
+                                <button type="button" onclick="clearSignature('sig-supervisor')" class="text-[11px] text-rose-600 hover:underline no-print">清除重簽</button>
+                            </div>
+                            <canvas id="sig-supervisor" width="280" height="95" class="signature-pad w-full h-24 bg-slate-50/70 border border-dashed border-slate-300 rounded"></canvas>
+                        </div>
+                        <div class="border border-slate-400 rounded-lg p-2.5 flex flex-col justify-between">
+                            <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1">
+                                <span>計票／紀錄：<span id="sig-label-recorder">張雲菁</span></span>
+                                <button type="button" onclick="clearSignature('sig-recorder')" class="text-[11px] text-rose-600 hover:underline no-print">清除重簽</button>
+                            </div>
+                            <canvas id="sig-recorder" width="280" height="95" class="signature-pad w-full h-24 bg-slate-50/70 border border-dashed border-slate-300 rounded"></canvas>
+                        </div>
+                        <div class="border border-slate-400 rounded-lg p-2.5 flex flex-col justify-between">
+                            <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1">
+                                <span>當選勞方代表確認簽章</span>
+                                <button type="button" onclick="clearSignature('sig-rep')" class="text-[11px] text-rose-600 hover:underline no-print">清除重簽</button>
+                            </div>
+                            <canvas id="sig-rep" width="280" height="95" class="signature-pad w-full h-24 bg-slate-50/70 border border-dashed border-slate-300 rounded"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 附表：選舉人領票簽名清冊（無職務欄位） -->
+                <div class="pt-4 border-t border-dashed border-slate-400">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-bold text-sm text-slate-900">【附表】勞方選舉人領票簽名清冊（防重複領票及投票率佐證）</h4>
+                        <span class="text-xs text-slate-500">領票狀態由系統自動記錄，列印後可補親筆簽名</span>
+                    </div>
+                    <table class="w-full text-xs border border-slate-400">
+                        <thead>
+                            <tr class="bg-slate-100">
+                                <th class="px-2 py-1.5 border border-slate-400 w-14 text-center">編號</th>
+                                <th class="px-2 py-1.5 border border-slate-400 w-32">選舉人姓名</th>
+                                <th class="px-2 py-1.5 border border-slate-400 w-20 text-center">性別</th>
+                                <th class="px-2 py-1.5 border border-slate-400 w-32 text-center">電子領票狀態</th>
+                                <th class="px-2 py-1.5 border border-slate-400 text-center">選舉人親筆簽名欄</th>
+                            </tr>
+                        </thead>
+                        <tbody id="doc-voter-roll-tbody">
+                            <!-- 動態渲染選舉人簽到狀態 -->
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 新增同仁 Modal（僅含姓名與性別） -->
+    <div id="add-member-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-lg text-slate-800">新增勞方同仁</h3>
+                <button type="button" onclick="closeAddMemberModal()" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">同仁姓名 *</label>
+                    <input type="text" id="new-member-name" placeholder="請輸入姓名" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">性別（用於計算保障比例）</label>
+                    <select id="new-member-gender" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="M">男性</option>
+                        <option value="F">女性</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                <button type="button" onclick="closeAddMemberModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm text-slate-600 hover:bg-slate-50">取消</button>
+                <button type="button" onclick="confirmAddMember()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">確認新增</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 系統核心資料狀態 (State)
+        // ==========================================
+        const state = {
+            currentStep: 1,
+            // 貴公司 12 位具備勞方選舉權與被選舉權之同仁（純淨版：無組別與職稱標籤）
+            members: [
+                { id: 1, name: '鐘浩佑', gender: 'M', isCandidate: true, hasVoted: false, votes: 0, drawRank: 0 },
+                { id: 2, name: '賴怡君', gender: 'F', isCandidate: true, hasVoted: false, votes: 0, drawRank: 0 },
+                { id: 3, name: '周家慶', gender: 'M', isCandidate: true, hasVoted: false, votes: 0, drawRank: 0 },
+                { id: 4, name: '黃曜浤', gender: 'M', isCandidate: true, hasVoted: false, votes: 0, drawRank: 0 },
+                { id: 5, name: '蓮足', gender: 'F', isCandidate: true, hasVoted: false, votes: 0, drawRank: 0 },
+                { id: 6, name: '偉豪', gender: 'M', isCandidate: true, hasVoted: false, votes: 0, drawRank: 0 },
+                { id: 7, name: '書峻', gender: 'M', isCandidate: true, hasVoted: false, votes: 0, drawRank: 0 },
+                { id: 8, name: '勛綸', gender: 'M', isCandidate: true, hasVoted: false, votes: 0, drawRank: 0 },
+                { id: 9, name: '冠宇', gender: 'M', isCandidate: true, hasVoted: false, votes: 0, drawRank: 0 },
+                { id: 10, name: '霆宇', gender: 'M', isCandidate: true, hasVoted: false, votes: 0, drawRank: 0 },
+                { id: 11, name: '蕭芷羚', gender: 'F', isCandidate: true, hasVoted: false, votes: 0, drawRank: 0 },
+                { id: 12, name: '張雲菁', gender: 'F', isCandidate: true, hasVoted: false, votes: 0, drawRank: 0 }
+            ],
+            activeVoterId: null,       // 目前正在圈選的投票人 ID
+            currentSelections: [],     // 目前選票勾選的候選人 ID 陣列
+            validBallotsCount: 0,      // 有效票張數
+            invalidBallotsCount: 0,    // 無效票張數
+            isManualMode: false,       // 是否為批次回填模式
+            tieDrawn: false            // 是否已執行同票抽籤
+        };
+
+        // ==========================================
+        // 2. 初始化與工具函式
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('cfg-date').value = today;
+
+            renderStepper();
+            renderMemberTable();
+            updateGenderRuleNotice();
+            initSignaturePads();
+            lucide.createIcons();
+        });
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-800 text-white border-emerald-600',
+                warning: 'bg-amber-800 text-white border-amber-600',
+                error: 'bg-rose-800 text-white border-rose-600',
+                info: 'bg-slate-800 text-white border-slate-600'
+            };
+            toast.className = `${colors[type] || colors.info} border px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function goToStep(stepNum) {
+            if (stepNum === 2) {
+                const candidateCount = state.members.filter(m => m.isCandidate).length;
+                const seats = parseInt(document.getElementById('cfg-seats').value) || 3;
+                if (candidateCount < seats) {
+                    showToast(`候選人數（${candidateCount}人）不可少於應選名額（${seats}人）！`, 'error');
+                    return;
+                }
+                renderVotingStation();
+            } else if (stepNum === 3) {
+                calculateAndRenderResults();
+            } else if (stepNum === 4) {
+                calculateAndRenderResults();
+                populateOfficialDocument();
+            }
+
+            state.currentStep = stepNum;
+            document.querySelectorAll('.step-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`step-${stepNum}`).classList.remove('hidden');
+            renderStepper();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        function renderStepper() {
+            const steps = [
+                { num: 1, title: '名冊與合規設定', icon: 'users' },
+                { num: 2, title: '秘密無記名投票', icon: 'vote' },
+                { num: 3, title: '開票與性別判定', icon: 'award' },
+                { num: 4, title: '勞檢紀錄與簽署', icon: 'file-signature' }
+            ];
+            const container = document.getElementById('stepper-container');
+            container.innerHTML = steps.map(s => {
+                const isActive = state.currentStep === s.num;
+                const isDone = state.currentStep > s.num;
+                let btnStyle = 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100';
+                if (isActive) btnStyle = 'bg-emerald-600 text-white border-emerald-600 shadow-sm';
+                else if (isDone) btnStyle = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+
+                return `
+                    <button type="button" onclick="goToStep(${s.num})" class="flex items-center justify-center sm:justify-start gap-2 px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition ${btnStyle}">
+                        <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs ${isActive ? 'bg-white text-emerald-700' : 'bg-slate-200/80 text-slate-700'}">${s.num}</span>
+                        <span class="truncate">${s.title}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 3. 步驟一：名冊與性別保障法規計算
+        // ==========================================
+        function getGenderComplianceInfo() {
+            const total = state.members.length;
+            const maleCount = state.members.filter(m => m.gender === 'M').length;
+            const femaleCount = state.members.filter(m => m.gender === 'F').length;
+            const seats = parseInt(document.getElementById('cfg-seats').value) || 3;
+
+            let protectedGender = null;
+            let requiredMinSeats = 0;
+
+            if (maleCount > total / 2) {
+                protectedGender = 'M';
+                requiredMinSeats = Math.ceil(seats / 3);
+            } else if (femaleCount > total / 2) {
+                protectedGender = 'F';
+                requiredMinSeats = Math.ceil(seats / 3);
+            }
+
+            return { total, maleCount, femaleCount, seats, protectedGender, requiredMinSeats };
+        }
+
+        function updateGenderRuleNotice() {
+            const info = getGenderComplianceInfo();
+            const noticeEl = document.getElementById('gender-rule-notice');
+            document.getElementById('total-voters-badge').textContent = info.total;
+
+            if (info.protectedGender === 'M') {
+                noticeEl.innerHTML = `<strong>性別保障比例（已啟動）：</strong>目前勞方共 ${info.total} 人（男性 ${info.maleCount} 人、女性 ${info.femaleCount} 人），因<strong>男性逾半數</strong>，依法應選 ${info.seats} 名代表中，<span class="bg-emerald-200 px-1.5 py-0.5 rounded font-bold text-emerald-950">男性當選至少須佔 ${info.requiredMinSeats} 名</span>。`;
+            } else if (info.protectedGender === 'F') {
+                noticeEl.innerHTML = `<strong>性別保障比例（已啟動）：</strong>目前勞方共 ${info.total} 人（男性 ${info.maleCount} 人、女性 ${info.femaleCount} 人），因<strong>女性逾半數</strong>，依法應選 ${info.seats} 名代表中，<span class="bg-emerald-200 px-1.5 py-0.5 rounded font-bold text-emerald-950">女性當選至少須佔 ${info.requiredMinSeats} 名</span>。`;
+            } else {
+                noticeEl.innerHTML = `<strong>性別保障比例：</strong>目前勞方共 ${info.total} 人（男性 ${info.maleCount} 人、女性 ${info.femaleCount} 人），單一性別未逾半數，依得票高低依序當選即可。`;
+            }
+        }
+
+        function renderMemberTable() {
+            const tbody = document.getElementById('member-table-body');
+            tbody.innerHTML = state.members.map((m, idx) => `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-2.5 px-4 text-center font-bold text-slate-500">${idx + 1}</td>
+                    <td class="py-2.5 px-4">
+                        <input type="text" value="${m.name}" onchange="changeMemberName(${m.id}, this.value)" class="font-bold text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-emerald-500 focus:bg-white px-1.5 py-0.5 rounded outline-none w-36">
+                    </td>
+                    <td class="py-2.5 px-4">
+                        <select onchange="changeMemberGender(${m.id}, this.value)" class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium bg-white">
+                            <option value="M" ${m.gender === 'M' ? 'selected' : ''}>男性</option>
+                            <option value="F" ${m.gender === 'F' ? 'selected' : ''}>女性</option>
+                        </select>
+                    </td>
+                    <td class="py-2.5 px-4 text-center">
+                        <input type="checkbox" ${m.isCandidate ? 'checked' : ''} onchange="toggleCandidate(${m.id}, this.checked)" class="w-4 h-4 accent-emerald-600 rounded cursor-pointer">
+                    </td>
+                    <td class="py-2.5 px-4 text-center">
+                        <button type="button" onclick="removeMember(${m.id})" class="text-slate-400 hover:text-rose-600 p-1 rounded transition" title="移除此人">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function changeMemberName(id, newName) {
+            const trimmed = newName.trim();
+            if (!trimmed) {
+                renderMemberTable();
+                return;
+            }
+            const m = state.members.find(x => x.id === id);
+            if (m) m.name = trimmed;
+        }
+
+        function changeMemberGender(id, gender) {
+            const m = state.members.find(x => x.id === id);
+            if (m) {
+                m.gender = gender;
+                updateGenderRuleNotice();
+            }
+        }
+
+        function toggleCandidate(id, checked) {
+            const m = state.members.find(x => x.id === id);
+            if (m) m.isCandidate = checked;
+        }
+
+        function toggleAllCandidates(status) {
+            state.members.forEach(m => m.isCandidate = status);
+            renderMemberTable();
+            showToast('已將全體勞方同仁設為候選人', 'info');
+        }
+
+        function removeMember(id) {
+            if (state.members.length <= 3) {
+                showToast('勞方人數過少，無法再刪除！', 'warning');
+                return;
+            }
+            state.members = state.members.filter(m => m.id !== id);
+            renderMemberTable();
+            updateGenderRuleNotice();
+        }
+
+        function openAddMemberModal() {
+            document.getElementById('new-member-name').value = '';
+            document.getElementById('add-member-modal').classList.remove('hidden');
+            document.getElementById('add-member-modal').classList.add('flex');
+        }
+
+        function closeAddMemberModal() {
+            document.getElementById('add-member-modal').classList.add('hidden');
+            document.getElementById('add-member-modal').classList.remove('flex');
+        }
+
+        function confirmAddMember() {
+            const name = document.getElementById('new-member-name').value.trim();
+            const gender = document.getElementById('new-member-gender').value;
+            if (!name) {
+                showToast('請輸入同仁姓名', 'warning');
+                return;
+            }
+            const newId = state.members.length ? Math.max(...state.members.map(m => m.id)) + 1 : 1;
+            state.members.push({ id: newId, name, gender, isCandidate: true, hasVoted: false, votes: 0, drawRank: 0 });
+            closeAddMemberModal();
+            renderMemberTable();
+            updateGenderRuleNotice();
+            showToast(`已新增同仁：${name}`, 'success');
+        }
+
+        // ==========================================
+        // 4. 步驟二：秘密無記名現場投票與批次回填
+        // ==========================================
+        function renderVotingStation() {
+            const votedCount = state.members.filter(m => m.hasVoted).length;
+            document.getElementById('voted-count-display').textContent = votedCount;
+            document.getElementById('eligible-count-display').textContent = state.members.length;
+
+            // 渲染左側領票簽到列表（純淨卡片，無職務標籤）
+            const checkinList = document.getElementById('voter-checkin-list');
+            checkinList.innerHTML = state.members.map(m => {
+                const isVotingNow = state.activeVoterId === m.id;
+                if (m.hasVoted) {
+                    return `
+                        <div class="p-3 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 flex items-center justify-between">
+                            <span class="font-bold text-sm line-through">${m.name}</span>
+                            <span class="px-2 py-0.5 text-[11px] font-bold bg-slate-200 text-slate-600 rounded-md">已投</span>
+                        </div>
+                    `;
+                }
+                return `
+                    <button type="button" onclick="startVoterBallot(${m.id})" class="p-3 rounded-xl border text-left transition flex items-center justify-between ${isVotingNow ? 'border-amber-500 bg-amber-50 ring-2 ring-amber-200' : 'border-slate-200 bg-white hover:border-emerald-500 hover:bg-emerald-50/40'}">
+                        <span class="font-bold text-sm text-slate-800">${m.name}</span>
+                        <span class="px-2 py-1 text-xs font-bold rounded-lg ${isVotingNow ? 'bg-amber-500 text-white' : 'bg-emerald-100 text-emerald-800'}">
+                            ${isVotingNow ? '圈選中' : '領票'}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+
+            // 渲染批次回填輸入框（無職務標籤）
+            const candidates = state.members.filter(m => m.isCandidate);
+            const manualContainer = document.getElementById('manual-candidate-inputs');
+            manualContainer.innerHTML = candidates.map((c, i) => `
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-bold text-slate-400 mr-1">#${i + 1}</span>
+                        <span class="font-bold text-sm text-slate-800">${c.name}</span>
+                        <span class="text-xs text-slate-500 ml-1">(${c.gender === 'M' ? '男' : '女'})</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <input type="number" min="0" max="50" value="${c.votes}" data-cand-id="${c.id}" class="manual-vote-input w-14 rounded-lg border border-slate-300 px-1.5 py-1 text-center font-bold text-sm bg-white">
+                        <span class="text-xs text-slate-500">票</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function startVoterBallot(voterId) {
+            const voter = state.members.find(m => m.id === voterId);
+            if (!voter || voter.hasVoted) return;
+
+            state.activeVoterId = voterId;
+            state.currentSelections = [];
+            const maxSeats = parseInt(document.getElementById('cfg-seats').value) || 3;
+
+            document.getElementById('current-voter-name').textContent = voter.name;
+            document.getElementById('max-select-badge').textContent = maxSeats;
+            document.getElementById('max-select-btn').textContent = maxSeats;
+            document.getElementById('selected-ballot-count').textContent = 0;
+
+            document.getElementById('ballot-idle-state').classList.add('hidden');
+            document.getElementById('ballot-active-state').classList.remove('hidden');
+
+            renderBallotCandidates();
+            renderVotingStation();
+        }
+
+        function renderBallotCandidates() {
+            const candidates = state.members.filter(m => m.isCandidate);
+            const grid = document.getElementById('ballot-candidates-grid');
+            grid.innerHTML = candidates.map((c, idx) => {
+                const isSelected = state.currentSelections.includes(c.id);
+                return `
+                    <div onclick="toggleBallotChoice(${c.id})" class="cursor-pointer p-3 rounded-xl border-2 transition flex items-center justify-between select-none ${isSelected ? 'border-emerald-600 bg-emerald-50 shadow-xs' : 'border-slate-200 bg-white hover:border-slate-300'}">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${isSelected ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">${idx + 1}</span>
+                            <span class="font-bold text-slate-800 text-sm">${c.name}</span>
+                        </div>
+                        <div class="w-5 h-5 rounded-md border-2 flex items-center justify-center ${isSelected ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-300'}">
+                            ${isSelected ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function toggleBallotChoice(candId) {
+            const maxSeats = parseInt(document.getElementById('cfg-seats').value) || 3;
+            const idx = state.currentSelections.indexOf(candId);
+            if (idx > -1) {
+                state.currentSelections.splice(idx, 1);
+            } else {
+                if (state.currentSelections.length >= maxSeats) {
+                    showToast(`每人最多只能圈選 ${maxSeats} 位候選人！`, 'warning');
+                    return;
+                }
+                state.currentSelections.push(candId);
+            }
+            document.getElementById('selected-ballot-count').textContent = state.currentSelections.length;
+            renderBallotCandidates();
+        }
+
+        function cancelCurrentBallot() {
+            state.activeVoterId = null;
+            state.currentSelections = [];
+            document.getElementById('ballot-active-state').classList.add('hidden');
+            document.getElementById('ballot-idle-state').classList.remove('hidden');
+            renderVotingStation();
+        }
+
+        function submitBallot() {
+            if (!state.activeVoterId) return;
+            if (state.currentSelections.length === 0) {
+                showToast('您尚未圈選任何候選人！若要棄權請點選「投廢票/棄權」。', 'warning');
+                return;
+            }
+
+            const voter = state.members.find(m => m.id === state.activeVoterId);
+            if (voter) voter.hasVoted = true;
+
+            state.currentSelections.forEach(candId => {
+                const cand = state.members.find(m => m.id === candId);
+                if (cand) cand.votes += 1;
+            });
+            state.validBallotsCount += 1;
+            state.tieDrawn = false;
+
+            const finishedName = voter ? voter.name : '';
+            state.activeVoterId = null;
+            state.currentSelections = [];
+            document.getElementById('ballot-active-state').classList.add('hidden');
+            document.getElementById('ballot-idle-state').classList.remove('hidden');
+            renderVotingStation();
+            showToast(`「${finishedName}」已完成無記名投票，選票已加密投入票匭！`, 'success');
+        }
+
+        function submitInvalidBallot() {
+            if (!state.activeVoterId) return;
+            const voter = state.members.find(m => m.id === state.activeVoterId);
+            if (voter) voter.hasVoted = true;
+            state.invalidBallotsCount += 1;
+
+            state.activeVoterId = null;
+            state.currentSelections = [];
+            document.getElementById('ballot-active-state').classList.add('hidden');
+            document.getElementById('ballot-idle-state').classList.remove('hidden');
+            renderVotingStation();
+            showToast('已記錄一張無效／棄權票，請下一位同仁領票。', 'info');
+        }
+
+        function toggleManualEntryMode() {
+            state.isManualMode = !state.isManualMode;
+            const livePanel = document.getElementById('live-voting-panel');
+            const manualPanel = document.getElementById('manual-tally-panel');
+            const btn = document.getElementById('btn-manual-mode');
+
+            if (state.isManualMode) {
+                livePanel.classList.add('hidden');
+                manualPanel.classList.remove('hidden');
+                btn.innerHTML = `<i data-lucide="monitor" class="w-4 h-4 text-emerald-600"></i><span>返回：現場輪流秘密投票站</span>`;
+            } else {
+                manualPanel.classList.add('hidden');
+                livePanel.classList.remove('hidden');
+                btn.innerHTML = `<i data-lucide="edit-3" class="w-4 h-4 text-amber-600"></i><span>切換：批次回填紙本/LINE票數</span>`;
+            }
+            lucide.createIcons();
+        }
+
+        function applyManualTally() {
+            const totalCast = parseInt(document.getElementById('manual-total-voters').value) || 0;
+            const invalidCount = parseInt(document.getElementById('manual-invalid-ballots').value) || 0;
+            if (totalCast <= 0) {
+                showToast('請輸入有效的實際投票人數！', 'error');
+                return;
+            }
+
+            document.querySelectorAll('.manual-vote-input').forEach(input => {
+                const candId = parseInt(input.dataset.candId);
+                const val = parseInt(input.value) || 0;
+                const cand = state.members.find(m => m.id === candId);
+                if (cand) cand.votes = val;
+            });
+
+            state.members.forEach((m, idx) => {
+                m.hasVoted = idx < totalCast;
+            });
+
+            state.invalidBallotsCount = invalidCount;
+            state.validBallotsCount = Math.max(0, totalCast - invalidCount);
+            state.tieDrawn = false;
+
+            showToast('已成功套用回填票數！', 'success');
+            goToStep(3);
+        }
+
+        function finishVotingAndTally() {
+            const totalCast = state.validBallotsCount + state.invalidBallotsCount;
+            if (totalCast === 0) {
+                showToast('目前尚無任何投票紀錄！請先進行現場投票或使用「批次回填票數」。', 'warning');
+                return;
+            }
+            goToStep(3);
+        }
+
+        // ==========================================
+        // 5. 步驟三：開票計算、同票抽籤與性別保障判定
+        // ==========================================
+        function runTieBreakerDraw() {
+            // 為所有候選人賦予隨機抽籤序號以打破同票僵局
+            const pool = state.members.map((_, idx) => idx + 1);
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+            state.members.forEach((m, idx) => {
+                m.drawRank = pool[idx];
+            });
+            state.tieDrawn = true;
+            calculateAndRenderResults();
+            showToast('已完成公開抽籤排序！', 'success');
+        }
+
+        function computeElectionOutcome() {
+            const seats = parseInt(document.getElementById('cfg-seats').value) || 3;
+            const alternatesCount = parseInt(document.getElementById('cfg-alternates').value) || 1;
+            const genderInfo = getGenderComplianceInfo();
+
+            // 依得票由高到低排序（同票時依抽籤序號或原號次）
+            const candidates = state.members
+                .filter(m => m.isCandidate)
+                .map((m, idx) => ({ ...m, origOrder: idx }))
+                .sort((a, b) => b.votes - a.votes || (state.tieDrawn ? a.drawRank - b.drawRank : a.origOrder - b.origOrder));
+
+            // 偵測臨界名額（第 seats 名或第 seats + alternatesCount 名）是否出現同票
+            const totalCutoff = Math.min(seats + alternatesCount, candidates.length);
+            let hasCriticalTie = false;
+            if (candidates.length > seats && candidates[seats - 1].votes === candidates[seats].votes) {
+                hasCriticalTie = true;
+            } else if (alternatesCount > 0 && candidates.length > totalCutoff && candidates[totalCutoff - 1].votes === candidates[totalCutoff].votes) {
+                hasCriticalTie = true;
+            }
+
+            let winners = candidates.slice(0, seats);
+            let remaining = candidates.slice(seats);
+            let genderAdjusted = false;
+
+            // 檢核單一性別保障名額
+            if (genderInfo.protectedGender && genderInfo.requiredMinSeats > 0) {
+                const targetG = genderInfo.protectedGender;
+                const currentTargetCount = winners.filter(w => w.gender === targetG).length;
+
+                if (currentTargetCount < genderInfo.requiredMinSeats) {
+                    const deficit = genderInfo.requiredMinSeats - currentTargetCount;
+                    const eligibleBackups = remaining.filter(r => r.gender === targetG);
+                    const replaceableWinners = [...winners]
+                        .filter(w => w.gender !== targetG)
+                        .sort((a, b) => a.votes - b.votes);
+
+                    const swapCount = Math.min(deficit, eligibleBackups.length, replaceableWinners.length);
+                    for (let i = 0; i < swapCount; i++) {
+                        const outPerson = replaceableWinners[i];
+                        const inPerson = eligibleBackups[i];
+                        winners = winners.filter(w => w.id !== outPerson.id);
+                        winners.push(inPerson);
+                        remaining = remaining.filter(r => r.id !== inPerson.id);
+                        remaining.push(outPerson);
+                        genderAdjusted = true;
+                    }
+                    winners.sort((a, b) => b.votes - a.votes || (state.tieDrawn ? a.drawRank - b.drawRank : a.origOrder - b.origOrder));
+                    remaining.sort((a, b) => b.votes - a.votes || (state.tieDrawn ? a.drawRank - b.drawRank : a.origOrder - b.origOrder));
+                }
+            }
+
+            const alternates = remaining.slice(0, alternatesCount);
+            return { candidates, winners, alternates, genderInfo, genderAdjusted, hasCriticalTie };
+        }
+
+        function calculateAndRenderResults() {
+            const eligible = state.members.length;
+            const cast = state.validBallotsCount + state.invalidBallotsCount;
+            const turnout = eligible > 0 ? Math.round((cast / eligible) * 100) : 0;
+
+            document.getElementById('res-eligible').textContent = eligible;
+            document.getElementById('res-cast').textContent = cast;
+            document.getElementById('res-valid').textContent = state.validBallotsCount;
+            document.getElementById('res-invalid').textContent = state.invalidBallotsCount;
+            document.getElementById('res-turnout').textContent = turnout;
+
+            const outcome = computeElectionOutcome();
+
+            // 同票抽籤面板顯示控制
+            const tiePanel = document.getElementById('tie-breaker-panel');
+            if (outcome.hasCriticalTie) {
+                tiePanel.classList.remove('hidden');
+                const descEl = document.getElementById('tie-breaker-desc');
+                descEl.textContent = state.tieDrawn
+                    ? '已完成公開抽籤排序（紀錄表將自動標註「同票抽籤決定」），如需重新抽籤可再次點擊按鈕。'
+                    : '偵測到正取或候補臨界名額得票數相同，請點選「公開抽籤決定名次」以確立最終名單。';
+            } else {
+                tiePanel.classList.add('hidden');
+            }
+
+            // 渲染合規判定橫幅
+            const banner = document.getElementById('compliance-result-banner');
+            const protectedLabel = outcome.genderInfo.protectedGender === 'M' ? '男性' : '女性';
+            const actualProtectedWinners = outcome.winners.filter(w => w.gender === outcome.genderInfo.protectedGender).length;
+
+            if (outcome.genderInfo.protectedGender) {
+                if (outcome.genderAdjusted) {
+                    banner.className = 'rounded-2xl p-4 border border-amber-300 bg-amber-50 text-amber-950 flex items-start gap-3';
+                    banner.innerHTML = `
+                        <i data-lucide="alert-triangle" class="w-6 h-6 text-amber-600 shrink-0 mt-0.5"></i>
+                        <div class="text-sm">
+                            <div class="font-bold">已自動啟動《勞資會議實施辦法》第 6 條性別保障遞補機制</div>
+                            <p class="text-xs text-amber-800 mt-1">因貴公司${protectedLabel}勞工逾半數，當選代表中${protectedLabel}不得少於 ${outcome.genderInfo.requiredMinSeats} 名。系統已依法自動由${protectedLabel}最高票候選人保障遞補當選，確保選舉結果百分之百符合勞檢規定。</p>
+                        </div>
+                    `;
+                } else {
+                    banner.className = 'rounded-2xl p-4 border border-emerald-300 bg-emerald-50 text-emerald-950 flex items-start gap-3';
+                    banner.innerHTML = `
+                        <i data-lucide="check-circle-2" class="w-6 h-6 text-emerald-600 shrink-0 mt-0.5"></i>
+                        <div class="text-sm">
+                            <div class="font-bold">開票結果完全符合《勞資會議實施辦法》性別保障規定</div>
+                            <p class="text-xs text-emerald-800 mt-1">當選代表中包含 <strong>${actualProtectedWinners} 名${protectedLabel}</strong>（已達法定至少 ${outcome.genderInfo.requiredMinSeats} 名之門檻），無須額外調整，具備完整法律效力。</p>
+                        </div>
+                    `;
+                }
+            } else {
+                banner.className = 'rounded-2xl p-4 border border-emerald-300 bg-emerald-50 text-emerald-950 flex items-start gap-3';
+                banner.innerHTML = `
+                    <i data-lucide="check-circle-2" class="w-6 h-6 text-emerald-600 shrink-0 mt-0.5"></i>
+                    <div class="text-sm font-bold">開票結果合法有效，依得票高低順利產生勞方代表！</div>
+                `;
+            }
+
+            // 渲染正式當選名單（無組別職稱）
+            const winnersEl = document.getElementById('elected-winners-list');
+            winnersEl.innerHTML = outcome.winners.map((w, idx) => `
+                <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center">正取${idx + 1}</span>
+                        <div>
+                            <div class="font-bold text-slate-900 text-sm">${w.name} <span class="text-xs font-normal text-slate-500">(${w.gender === 'M' ? '男' : '女'})</span></div>
+                            ${state.tieDrawn && outcome.hasCriticalTie ? `<div class="text-[11px] text-indigo-600">抽籤序號：#${w.drawRank}</div>` : ''}
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-base font-bold text-emerald-700">${w.votes}</span>
+                        <span class="text-xs text-slate-500">票</span>
+                    </div>
+                </div>
+            `).join('');
+
+            // 渲染候補名單（無組別職稱）
+            const alternatesEl = document.getElementById('elected-alternates-list');
+            if (outcome.alternates.length === 0) {
+                alternatesEl.innerHTML = `<div class="text-xs text-slate-400 py-4 text-center">本次未設候補名額</div>`;
+            } else {
+                alternatesEl.innerHTML = outcome.alternates.map((a, idx) => `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="px-2 py-1 rounded-lg bg-slate-200 text-slate-700 font-bold text-xs">候補 ${idx + 1}</span>
+                            <div>
+                                <div class="font-bold text-slate-800 text-sm">${a.name} <span class="text-xs font-normal text-slate-500">(${a.gender === 'M' ? '男' : '女'})</span></div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-base font-bold text-slate-700">${a.votes}</span>
+                            <span class="text-xs text-slate-500">票</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // 渲染全體得票長條圖
+            const maxVotes = Math.max(...outcome.candidates.map(c => c.votes), 1);
+            const winnerIds = new Set(outcome.winners.map(w => w.id));
+            const altIds = new Set(outcome.alternates.map(a => a.id));
+
+            const barsContainer = document.getElementById('tally-bars-container');
+            barsContainer.innerHTML = outcome.candidates.map(c => {
+                const pct = Math.round((c.votes / maxVotes) * 100);
+                let badge = '';
+                let barColor = 'bg-slate-400';
+                if (winnerIds.has(c.id)) {
+                    badge = '<span class="px-2 py-0.5 text-[11px] font-bold bg-emerald-100 text-emerald-800 rounded">正式當選</span>';
+                    barColor = 'bg-emerald-600';
+                } else if (altIds.has(c.id)) {
+                    badge = '<span class="px-2 py-0.5 text-[11px] font-bold bg-amber-100 text-amber-800 rounded">候補代表</span>';
+                    barColor = 'bg-amber-500';
+                }
+
+                return `
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-xs sm:text-sm">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-slate-800">${c.name}</span>
+                                <span class="text-slate-400 text-xs">(${c.gender === 'M' ? '男' : '女'})</span>
+                                ${badge}
+                            </div>
+                            <span class="font-bold text-slate-700">${c.votes} 票</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 6. 步驟四：產生正式勞檢備查文件與手寫簽名板
+        // ==========================================
+        function populateOfficialDocument() {
+            const company = document.getElementById('cfg-company').value || '旭聯合作顧問有限公司';
+            const authority = document.getElementById('cfg-authority').value || '彰化縣政府勞工處';
+            const dateStr = document.getElementById('cfg-date').value;
+            const location = document.getElementById('cfg-location').value || '公司會議室';
+            const termYears = parseInt(document.getElementById('cfg-term-years').value) || 4;
+            const supervisor = document.getElementById('cfg-supervisor').value || '蕭芷羚';
+            const recorder = document.getElementById('cfg-recorder').value || '張雲菁';
+
+            let rocDateText = dateStr;
+            let termPeriodText = `自當選日起算 ${termYears} 年`;
+            if (dateStr) {
+                const d = new Date(dateStr);
+                const rocYear = d.getFullYear() - 1911;
+                const m = d.getMonth() + 1;
+                const day = d.getDate();
+                rocDateText = `中華民國 ${rocYear} 年 ${m} 月 ${day} 日`;
+
+                const endD = new Date(d);
+                endD.setFullYear(endD.getFullYear() + termYears);
+                endD.setDate(endD.getDate() - 1);
+                const endRocYear = endD.getFullYear() - 1911;
+                termPeriodText = `中華民國 ${rocYear} 年 ${m} 月 ${day} 日 起至 民國 ${endRocYear} 年 ${endD.getMonth() + 1} 月 ${endD.getDate()} 日 止（任期 ${termYears} 年）`;
+            }
+
+            document.getElementById('doc-company-title').textContent = company;
+            document.getElementById('doc-company').textContent = company;
+            document.getElementById('doc-authority-subtitle').textContent = authority;
+            document.getElementById('doc-authority-inline').textContent = authority;
+            document.getElementById('doc-date').textContent = rocDateText;
+            document.getElementById('doc-location').textContent = location;
+            document.getElementById('doc-term-period').textContent = termPeriodText;
+
+            const eligible = state.members.length;
+            const cast = state.validBallotsCount + state.invalidBallotsCount;
+            document.getElementById('doc-eligible').textContent = eligible;
+            document.getElementById('doc-cast').textContent = cast;
+            document.getElementById('doc-valid').textContent = state.validBallotsCount;
+            document.getElementById('doc-invalid').textContent = state.invalidBallotsCount;
+
+            document.getElementById('sig-label-supervisor').textContent = supervisor;
+            document.getElementById('sig-label-recorder').textContent = recorder;
+
+            const outcome = computeElectionOutcome();
+
+            // 填入當選人與候補人表格（純淨版：無職務／組別欄位）
+            const tbody = document.getElementById('doc-winners-tbody');
+            const rows = [];
+            outcome.winners.forEach((w, i) => {
+                let note = '高票當選';
+                if (outcome.genderAdjusted && w.gender === outcome.genderInfo.protectedGender) {
+                    note = '依性別保障規定當選';
+                } else if (state.tieDrawn && outcome.hasCriticalTie) {
+                    note = '同票經公開抽籤當選';
+                }
+                rows.push(`
+                    <tr class="bg-emerald-50/40">
+                        <td class="px-3 py-2 border border-slate-400 font-bold text-emerald-900">正式代表 ${i + 1}</td>
+                        <td class="px-3 py-2 border border-slate-400 font-bold">${w.name}</td>
+                        <td class="px-3 py-2 border border-slate-400">${w.gender === 'M' ? '男' : '女'}</td>
+                        <td class="px-3 py-2 border border-slate-400 font-bold">${w.votes} 票</td>
+                        <td class="px-3 py-2 border border-slate-400 text-xs">${note}</td>
+                    </tr>
+                `);
+            });
+            outcome.alternates.forEach((a, i) => {
+                const altNote = state.tieDrawn && outcome.hasCriticalTie ? '同票抽籤決定候補順序，出缺依序遞補' : '出缺時依序遞補';
+                rows.push(`
+                    <tr>
+                        <td class="px-3 py-2 border border-slate-400 font-semibold text-slate-700">候補代表 ${i + 1}</td>
+                        <td class="px-3 py-2 border border-slate-400 font-semibold">${a.name}</td>
+                        <td class="px-3 py-2 border border-slate-400">${a.gender === 'M' ? '男' : '女'}</td>
+                        <td class="px-3 py-2 border border-slate-400">${a.votes} 票</td>
+                        <td class="px-3 py-2 border border-slate-400 text-xs text-slate-500">${altNote}</td>
+                    </tr>
+                `);
+            });
+            tbody.innerHTML = rows.join('');
+
+            // 填入全體候選人票數摘要
+            const allCandGrid = document.getElementById('doc-all-candidates-grid');
+            allCandGrid.innerHTML = outcome.candidates.map(c => `
+                <div class="border border-slate-300 px-2.5 py-1.5 rounded flex justify-between items-center">
+                    <span class="font-medium">${c.name} (${c.gender === 'M' ? '男' : '女'})</span>
+                    <span class="font-bold">${c.votes} 票</span>
+                </div>
+            `).join('');
+
+            // 填入附表：選舉人簽到領票清冊（無職務欄位）
+            const rollTbody = document.getElementById('doc-voter-roll-tbody');
+            rollTbody.innerHTML = state.members.map((m, idx) => `
+                <tr>
+                    <td class="px-2 py-2 border border-slate-400 text-center">${idx + 1}</td>
+                    <td class="px-2 py-2 border border-slate-400 font-bold">${m.name}</td>
+                    <td class="px-2 py-2 border border-slate-400 text-center">${m.gender === 'M' ? '男' : '女'}</td>
+                    <td class="px-2 py-2 border border-slate-400 text-center font-semibold ${m.hasVoted ? 'text-emerald-700' : 'text-slate-400'}">
+                        ${m.hasVoted ? '✔ 已領票投票' : '未領票'}
+                    </td>
+                    <td class="px-2 py-2 border border-slate-400 h-9"></td>
+                </tr>
+            `).join('');
+        }
+
+        // ==========================================
+        // 7. HTML5 Canvas 電子手寫簽名板邏輯
+        // ==========================================
+        function initSignaturePads() {
+            const padIds = ['sig-supervisor', 'sig-recorder', 'sig-rep'];
+            padIds.forEach(id => {
+                const canvas = document.getElementById(id);
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2.2;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                let isDrawing = false;
+
+                const getCoords = (e) => {
+                    const rect = canvas.getBoundingClientRect();
+                    const scaleX = canvas.width / rect.width;
+                    const scaleY = canvas.height / rect.height;
+                    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                    return {
+                        x: (clientX - rect.left) * scaleX,
+                        y: (clientY - rect.top) * scaleY
+                    };
+                };
+
+                const startDraw = (e) => {
+                    isDrawing = true;
+                    const pos = getCoords(e);
+                    ctx.beginPath();
+                    ctx.moveTo(pos.x, pos.y);
+                };
+
+                const draw = (e) => {
+                    if (!isDrawing) return;
+                    if (e.cancelable) e.preventDefault();
+                    const pos = getCoords(e);
+                    ctx.lineTo(pos.x, pos.y);
+                    ctx.stroke();
+                };
+
+                const endDraw = () => {
+                    isDrawing = false;
+                };
+
+                canvas.addEventListener('mousedown', startDraw);
+                canvas.addEventListener('mousemove', draw);
+                window.addEventListener('mouseup', endDraw);
+
+                canvas.addEventListener('touchstart', startDraw, { passive: false });
+                canvas.addEventListener('touchmove', draw, { passive: false });
+                canvas.addEventListener('touchend', endDraw);
+            });
+        }
+
+        function clearSignature(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+    </script>
+</body>
+</html>
